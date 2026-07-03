@@ -1,0 +1,105 @@
+# ═══════════════════════════════════════════════════════════════════════
+# NexusMart Data Source Registry
+# ═══════════════════════════════════════════════════════════════════════
+# Define your datasets here. The ingestion system reads this file
+# and processes each source into the Bronze layer.
+#
+# Supported types: csv, parquet, json
+# Schema overrides are optional – Polars will infer types if omitted.
+# ═══════════════════════════════════════════════════════════════════════
+
+sources:
+  # ── H&M Personalized Fashion Recommendations ──────────────────────
+  hm_transactions:
+    type: csv
+    path: data/raw/hm/transactions_train.csv
+    description: "31.8M H&M purchase transactions"
+    schema:
+      article_id: uint32
+      sales_channel_id: uint8
+      t_dat: date
+    partition_by:
+      - t_dat
+    compression: zstd
+
+  hm_articles:
+    type: csv
+    path: data/raw/hm/articles.csv
+    description: "105K product articles with attributes"
+    compression: zstd
+
+  hm_customers:
+    type: csv
+    path: data/raw/hm/customers.csv
+    description: "1.37M customer profiles"
+    compression: zstd
+
+  # ── Olist Brazilian E-Commerce ────────────────────────────────────
+  olist_orders:
+    type: csv
+    path: data/raw/olist/olist_orders_dataset.csv
+    description: "100K Brazilian e-commerce orders"
+    compression: zstd
+
+  olist_order_items:
+    type: csv
+    path: data/raw/olist/olist_order_items_dataset.csv
+    description: "Order line items with prices"
+    compression: zstd
+
+  olist_customers:
+    type: csv
+    path: data/raw/olist/olist_customers_dataset.csv
+    description: "Customer records with location"
+    compression: zstd
+
+  olist_geolocation:
+    type: csv
+    path: data/raw/olist/olist_geolocation_dataset.csv
+    description: "Brazilian zip code lat/lng coordinates"
+    compression: zstd
+
+  olist_payments:
+    type: csv
+    path: data/raw/olist/olist_order_payments_dataset.csv
+    description: "Payment method and amounts"
+    compression: zstd
+
+  olist_reviews:
+    type: csv
+    path: data/raw/olist/olist_order_reviews_dataset.csv
+    description: "Customer reviews and ratings"
+    compression: zstd
+
+  olist_products:
+    type: csv
+    path: data/raw/olist/olist_products_dataset.csv
+    description: "Product catalog with categories"
+    compression: zstd
+
+  olist_sellers:
+    type: csv
+    path: data/raw/olist/olist_sellers_dataset.csv
+    description: "Seller profiles and location"
+    compression: zstd
+
+  olist_category_translation:
+    type: csv
+    path: data/raw/olist/product_category_name_translation.csv
+    description: "Portuguese → English category names"
+    compression: zstd
+
+# ═══════════════════════════════════════════════════════════════════════
+# To add your own dataset, copy and modify the template below:
+# ═══════════════════════════════════════════════════════════════════════
+#
+#   my_custom_dataset:
+#     type: csv                    # csv, parquet, or json
+#     path: data/raw/custom/my_data.csv
+#     description: "Description of the dataset"
+#     schema:                      # optional type overrides
+#       date_col: date
+#       id_col: uint32
+#     partition_by:                # optional partitioning columns
+#       - date_col
+#     compression: zstd            # zstd (default), snappy, lz4, gzip

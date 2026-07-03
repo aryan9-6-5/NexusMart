@@ -4,6 +4,9 @@ import { OverviewView } from "./components/views/OverviewView";
 import { CatalogView } from "./components/views/CatalogView";
 import { LogisticsView } from "./components/views/LogisticsView";
 import { ChurnSimulatorView } from "./components/views/ChurnSimulatorView";
+import { DatasetExplorerView } from "./components/views/DatasetExplorerView";
+import { ModelMonitoringView } from "./components/views/ModelMonitoringView";
+import { DataSourcesView } from "./components/views/DataSourcesView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +24,9 @@ function MainApp() {
         {currentView === "catalog" && <CatalogView />}
         {currentView === "logistics" && <LogisticsView />}
         {currentView === "churn" && <ChurnSimulatorView />}
+        {currentView === "explorer" && <DatasetExplorerView />}
+        {currentView === "models" && <ModelMonitoringView />}
+        {currentView === "sources" && <DataSourcesView />}
       </main>
     </div>
   );

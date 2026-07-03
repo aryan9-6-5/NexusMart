@@ -1,7 +1,10 @@
 import React from "react";
 import { useGetPipelineStatus, useRunPipeline } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
-import { Activity, Database, RefreshCw, BarChart2, Layers, Map, Target } from "lucide-react";
+import { 
+  Activity, Database, RefreshCw, BarChart2, Layers, Map, 
+  Target, Cpu, UploadCloud
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface SidebarProps {
@@ -25,19 +28,22 @@ export function Sidebar({ currentView, setCurrentView }: SidebarProps) {
     { id: "catalog", label: "Catalog & Channels", icon: Layers },
     { id: "logistics", label: "Logistics & Geography", icon: Map },
     { id: "churn", label: "ML Churn Simulator", icon: Target },
+    { id: "explorer", label: "Lakehouse Explorer", icon: Database },
+    { id: "models", label: "Model Monitor", icon: Cpu },
+    { id: "sources", label: "Data Ingestion", icon: UploadCloud },
   ];
 
   return (
     <div className="w-64 h-full flex flex-col glass-panel border-r border-white/10 shrink-0 z-10 hidden md:flex">
       <div className="p-6 border-b border-white/5">
         <div className="flex items-center gap-2 text-primary">
-          <Activity className="w-6 h-6" />
+          <Activity className="w-6 h-6 animate-pulse" />
           <h1 className="text-xl font-bold tracking-tight text-white">NexusMart</h1>
         </div>
-        <p className="text-xs text-muted-foreground mt-1 tracking-wider uppercase">Enterprise Lakehouse</p>
+        <p className="text-xs text-muted-foreground mt-1 tracking-wider uppercase">Lakehouse Template</p>
       </div>
 
-      <div className="p-4 flex-1">
+      <div className="p-4 flex-1 overflow-auto pr-2 custom-scrollbar">
         <nav className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -49,7 +55,7 @@ export function Sidebar({ currentView, setCurrentView }: SidebarProps) {
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
                   isActive 
-                    ? "bg-primary/20 text-primary border border-primary/30" 
+                    ? "bg-primary/20 text-primary border border-primary/30 shadow-md shadow-primary/5" 
                     : "text-muted-foreground hover:bg-white/5 hover:text-white"
                 )}
               >

@@ -1,35 +1,56 @@
 """
-Full NexusMart pipeline - after renaming files
+NexusMart CLI Pipeline Runner
+Thin wrapper that invokes the backend pipeline orchestrator.
+
+Usage:
+    python pipeline.py            # Run gold + ML stages only (default)
+    python pipeline.py --full     # Run full pipeline including bronze/silver
 """
 
-# from src.bronze import convert_hm, convert_olist                # uncomment if you need to re-run
-# from src.silver_hm import create_hm_silver
-from src.silver_olist import create_olist_silver
-from src.gold_queries import create_gold_queries
-from src.gold_churn import train_churn_model
-from src.gold_recs import create_recommendations
+import sys
+
+
+def main():
+    from backend.pipeline.orchestrator import get_orchestrator
+    from backend.pipeline.bronze import run_bronze
+    from backend.pipeline.silver import run_silver
+    from backend.pipeline.gold import run_gold
+    from backend.ml.churn import train_churn_model
+    from backend.ml.recommendations import create_recommendations
+
+    full = "--full" in sys.argv
+
+    print("\n" + "=" * 70)
+    print("  NexusMart Pipeline v2.0")
+    print("=" * 70 + "\n")
+
+    orchestrator = get_orchestrator()
+
+    if full:
+        stages = [
+            ("Bronze Layer (Ingest Raw Data)", run_bronze),
+            ("Silver Layer (Clean & Enrich)", run_silver),
+            ("Gold Layer (Analytics Aggregations)", run_gold),
+            ("ML: Train Churn Model", train_churn_model),
+            ("ML: Build Recommendations", create_recommendations),
+        ]
+    else:
+        stages = [
+            ("Gold Layer (Analytics Aggregations)", run_gold),
+            ("ML: Train Churn Model", train_churn_model),
+            ("ML: Build Recommendations", create_recommendations),
+        ]
+
+    result = orchestrator.run(stages)
+
+    print("\n" + "=" * 70)
+    if result.status == "success":
+        print(f"  Pipeline completed in {result.elapsed_seconds}s")
+        print("  Next: uvicorn backend.main:app --reload")
+    else:
+        print(f"  Pipeline failed: {result.error}")
+    print("=" * 70 + "\n")
+
 
 if __name__ == "__main__":
-    print("Running full NexusMart pipeline...\n")
-    
-    # Uncomment lines below only if you need to rebuild earlier layers
-    # convert_hm()
-    # convert_olist()
-    # create_hm_silver()
-    
-    # print("→ Creating Olist silver layer...")
-    # create_olist_silver()
-    
-    print("→ Creating gold analytical tables...")
-    create_gold_queries()
-    
-    print("→ Training churn model...")
-    train_churn_model()
-    
-    print("→ Creating basic recommendations...")
-    create_recommendations()
-    
-    print("\n" + "═"*70)
-    print("Pipeline completed successfully!")
-    print("Next: run the dashboard →  streamlit run app.py")
-    print("═"*70)
+    main()
